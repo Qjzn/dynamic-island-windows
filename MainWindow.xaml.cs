@@ -414,6 +414,23 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
+                if (action == "memcheck")
+                {
+                    int secs = int.TryParse(args.ElementAtOrDefault(r + 3), out int s) ? s : 30;
+                    await MemCheckAsync(args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath(), secs);
+                    Application.Current.Shutdown();
+                    return;
+                }
+                if (action == "memalert")
+                {
+                    int n = int.TryParse(args.ElementAtOrDefault(r + 3), out int c) ? c : 12;
+                    bool noGlass = args.Skip(r + 4).Any(a => a.Equals("noglass", StringComparison.OrdinalIgnoreCase));
+                    string mm = args.Skip(r + 4).Any(a => a.Equals("expand", StringComparison.OrdinalIgnoreCase)) ? "expand"
+                        : args.Skip(r + 4).Any(a => a.Equals("small", StringComparison.OrdinalIgnoreCase)) ? "small" : "notice";
+                    await MemAlertAsync(args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath(), n, noGlass, mm);
+                    Application.Current.Shutdown();
+                    return;
+                }
             });
         }
 #endif

@@ -232,10 +232,14 @@ internal static class SenderResolver
         ImageSource? result = null;
         try
         {
+            // IgnoreInaccessible: the Start Menu has folders this process may not read ("Windows 管理工具"),
+            // and EnumerateFiles throws the moment it walks into one — the whole fallback gave up on the very
+            // first locked folder, which is why some programs fell back to a drawn glyph.
+            var walk = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
             _startMenuLinks ??= new[] {
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),
                 Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
-            }.Where(Directory.Exists).SelectMany(d => Directory.EnumerateFiles(d, "*.lnk", SearchOption.AllDirectories)).ToArray();
+            }.Where(Directory.Exists).SelectMany(d => Directory.EnumerateFiles(d, "*.lnk", walk)).ToArray();
 
             string needle = app.ToLowerInvariant();
             var hit = _startMenuLinks.FirstOrDefault(l =>

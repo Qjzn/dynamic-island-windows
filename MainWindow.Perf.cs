@@ -247,8 +247,29 @@ public partial class MainWindow
         sb.AppendLine($"Island: scale {Dpi:0.00} · size {_settings.IslandScale}% · light graphics {(Lite ? "on" : "off")}{(_slowPcSeen ? " (auto)" : "")} · glass {(_settings.Glass ? "on" : "off")} · waves {(_settings.LiquidWaves ? "on" : "off")}");
         var power = System.Windows.Forms.SystemInformation.PowerStatus;
         sb.AppendLine($"Power: {(power.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline ? "battery" : "plugged in")}");
+        sb.AppendLine(MemorySummary());
         sb.Append(TopCostsReport());
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// The three numbers that answer "why does it take so much memory": the working set Task Manager shows
+    /// (which Windows trims and re-reads, so it wanders), the memory actually committed to this process, and
+    /// how much of that is .NET objects. If the managed part stays small, the rest is the runtime and WPF's
+    /// graphics — not something the app holds on to.
+    /// </summary>
+    private string MemorySummary()
+    {
+        try
+        {
+            var me = System.Diagnostics.Process.GetCurrentProcess();
+            me.Refresh();
+            var info = GC.GetGCMemoryInfo();
+            double ws = me.WorkingSet64 / 1048576.0, priv = me.PrivateMemorySize64 / 1048576.0;
+            double managed = GC.GetTotalMemory(false) / 1048576.0, committed = info.TotalCommittedBytes / 1048576.0;
+            return $"Memory: working set {ws:0} MB (task manager shows this) · committed {priv:0} MB · .NET objects {managed:0} MB (heap reserved {committed:0} MB) · up {DateTime.Now - me.StartTime:hh\\:mm} · handles {me.HandleCount} · threads {me.Threads.Count}";
+        }
+        catch (Exception ex) { return "Memory: " + ex.GetType().Name; }
     }
 
     private void CopyPerfReport_Click(object sender, RoutedEventArgs e)

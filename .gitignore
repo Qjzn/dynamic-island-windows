@@ -37,3 +37,24 @@ dist/*.zip
 # tooling
 promo/node_modules/
 promo/out/
+
+
+# Rust island: cargo build output (875 MB of rlib/exe, never commit)
+island/target/
+
+# probe pixel dumps: the .ppm/.raw/.straight/.alpha buffers are regenerable from --dump.
+# Keep the .png review images and the regression .txt logs, which are the evidence.
+probe/**/*.ppm
+probe/**/*.raw
+probe/**/*.straight
+probe/**/*.alpha
+probe/**/*.log
+
+# Full-desktop screenshots: they capture private conversations, local paths and internal
+# project names from this machine. Evidence for the island itself is in the cropped shots.
+probe/desk-*.png
+probe/full-desk-*.png
+
+# Intermediate diagnosis runs; the kept evidence is regress-121 / regress-125.
+probe/regress-diag*.txt
+probe/regress-125b.txt

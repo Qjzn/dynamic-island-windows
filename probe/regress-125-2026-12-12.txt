@@ -1,0 +1,244 @@
+   island was resting on attach — waking it for the capsule sections
+regression: island 248x84 at (836,24), scale 1.00, pill 200.0 dip, text "13:20" (35.8 dip), body centre (960,66)
+-- A. window and shell state
+[PASS] A1 island visible at start
+[PASS] A2 layered + toolwindow + noactivate + topmost
+[PASS] A3 centred on its monitor, 24 dip from the top
+[PASS] A4 tray icon registered with the shell
+-- B. hit test and activation
+[PASS] B1 body hit-test = HTCLIENT
+[PASS] B2 shadow margin hit-test = HTTRANSPARENT
+[PASS] B3 body left edge still HTCLIENT
+[PASS] B4 WM_MOUSEACTIVATE = MA_NOACTIVATE
+-- C. global hotkey Ctrl+Alt+J
+daoji-probe: sent ctrl+alt+j
+[PASS] C1 hotkey hides
+daoji-probe: sent ctrl+alt+j
+[PASS] C2 hotkey shows
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+[PASS] C3 two presses return to the original state
+-- D. mouse interaction on the capsule
+[PASS] D1 left click on body hides
+daoji-probe: sent ctrl+alt+j
+[PASS] D2 margin click passes through (island still visible)
+[PASS] D3 margin click never activates the island
+[PASS] D4 margin click went to the window underneath
+[PASS] D5 WindowFromPoint on the body is the island
+[PASS] D6 body click never activates us
+daoji-probe: sent ctrl+alt+j
+-- E. context menu (right click on the capsule)
+[PASS] E1 right click opens our menu
+[PASS] E2 menu has 4 commands + 1 separator
+   item 0 rect (963,69)-(1151,91)
+   item 1 rect (963,91)-(1151,113)
+   item 2 rect (963,113)-(1151,135)
+   item 3 rect (963,135)-(1151,144)
+   item 4 rect (963,144)-(1151,166)
+[PASS] E3 clicking 显示/隐藏 closes the menu
+[PASS] E4 显示/隐藏 hid the island
+daoji-probe: sent ctrl+alt+j
+[PASS] E5 导出位图 closes the menu
+[PASS] E6 导出位图 wrote a readable bitmap
+[PASS] E7 island survives 导出位图
+daoji-probe: sent esc
+[PASS] E8 Esc dismisses the menu
+[PASS] E9 Esc leaves the island visible
+daoji-probe: sent down
+daoji-probe: sent down
+daoji-probe: sent enter
+[PASS] E10 keyboard Down Down Enter closes the menu
+[PASS] E11 keyboard navigation reached 导出位图
+-- F. tray icon
+   tray slot (1551,1032) 32x48, point owned by "TrayNotifyWnd" -> overflow flyout
+   SKIP F1-F3: Windows keeps a new icon in the overflow flyout; pin it once to test tray clicks
+[PASS] F4 island untouched by the tray probe
+-- G. fullscreen auto-hide
+fullscreen-test: took foreground = true, foreground hwnd matches = true
+fullscreen-test: island visible while fullscreen is in front = false
+fullscreen-test: island visible again after it closed = true
+[PASS] G1 island returns after a fullscreen window closes
+daoji-probe: sent ctrl+alt+j
+[PASS] G2 user-hidden island stays hidden through fullscreen
+daoji-probe: sent ctrl+alt+j
+[PASS] G3 hotkey still works after fullscreen
+-- H. DPI change
+   monitor dpi 96 (100%)
+   after 144 dpi: 372x126 at (774,36), want 372x126
+[PASS] H1 dpi 144 resizes the window to pill+pad at 1.5x
+[PASS] H2 hit-test follows the new scale
+[PASS] H3 still visible after the dpi change
+[PASS] H4 recentred on the monitor at the new size
+[PASS] H5 150% buffer matches the window size
+   150% body over grey (31,31,34)
+[PASS] H6 150% body colour still matches the spec
+   after 216 dpi: 558x189, want 558x189
+[PASS] H7 dpi 216 (225%) resizes to pill+pad at 2.25x
+[PASS] H8 dpi restored to the monitor's own value
+-- I. rendered pixels
+daoji-probe: sent ctrl+alt+j
+daoji-probe: shot C:\Users\Admin\AppData\Local\Temp\daoji-backdrop.ppm (5x5 at 958,64 blt=true)
+daoji-probe: sent ctrl+alt+j
+daoji-probe: shot C:\Users\Admin\AppData\Local\Temp\daoji-regress-shot.ppm (16x16 at 952,58 blt=true)
+   premultiplied body (14,14,17) alpha 181; backdrop (255,255,255); desktop (88,88,91); predicted (88,88,91)
+[PASS] I1 alpha byte = round(0.71*255) = 181
+[PASS] I2 premultiplied body = round(rgb(20,20,24)*0.71)
+[PASS] I3 buffer over grey 60 matches the spec (32,32,34)
+[PASS] I4 desktop pixel equals the predicted alpha composite (<= 3/255)
+[PASS] I5 the capsule really darkens the desktop
+[PASS] I6 the rounded corner is cut (outside lighter than body)
+   shadow column: near-body 52, outer 57 (grey 60)
+[PASS] I7 shadow fades towards the window edge
+   corner arc alpha: [23, 27, 29, 31, 49, 180, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181]
+   fractional-coverage pixels across the arc rows: 9
+[PASS] I8 the rounded corner is antialiased (graded coverage)
+daoji-probe: shotwin "岛记探针" 248x84 ok=true -> C:\Users\Admin\AppData\Local\Temp\daoji-regress-pw.ppm
+   PrintWindow premultiplied body (14,14,17)
+[PASS] I9 PrintWindow body = rgb(20,20,24) * 0.71
+[PASS] I10 PrintWindow shows a transparent margin
+-- M. content-driven width and text
+[PASS] M1 the idle clock pill sits inside the 200..440 clamp
+[PASS] M2 short content is floored at 200 dip
+   "hi": text 12.2 dip -> pill 200.0 dip
+[PASS] M3 short content clamps to exactly 200
+[PASS] M4 window width follows the clamped pill
+[PASS] M5 hit-test centre follows the narrower pill
+[PASS] M6 the vacated strip is click-through again
+[PASS] M7 long content accepted
+   long: text 299.9 dip -> pill 377.9 dip (reachable ceiling 378)
+[PASS] M8 long content saturates at the MaxWidth-derived ceiling
+[PASS] M9 text is capped at MaxWidth 300 (trimmed, not overflowing)
+[PASS] M10 window grew to the saturated pill width
+[PASS] M11 hit-test follows the wider pill
+[PASS] M12 mid content accepted
+   mid: text 166.7 dip -> pill 244.7 dip
+   content band for a non-clamped width: 122..362 dip of text
+[PASS] M13 mid content lands strictly between the clamps
+[PASS] M14 width equals the WPF CompactWidth formula
+   inside the pill: 1131 bright (glyph) pixels, 7070 body pixels
+[PASS] M15 glyphs are really rendered inside the capsule
+[PASS] M16 the capsule body still surrounds the text
+   spill past the right rim x268: 0 px (dump 293x84)
+[PASS] M17 no bright pixel spills past the right edge
+   ink bbox x84..248 y36..48, centre (166.0,42.0), want (166.3,42.0); 165x13 px, line 13.0 px
+[PASS] M18 the line is centred in the star column (not glued to a rim)
+[PASS] M19 the line is vertically centred in the capsule
+[PASS] M20 glyph height matches FontSize 13 at the current scale
+[PASS] M21 ink width tracks the measured layout width
+   character slot: 157 white pixels
+[PASS] M22 the character's eyes are drawn in the left slot
+[PASS] M23 handing the slot back to the clock works
+[PASS] M24 width returns to the clock's own value
+-- N. idle rest bar
+[PASS] N1 fold hook accepted
+[PASS] N2 the island reports itself resting
+[PASS] N3 the window stays visible while resting (the bar is the island)
+[PASS] N4 hit-test on the bar = HTCLIENT
+[PASS] N5 where the capsule body was is click-through again
+   resting bitmap: 646 painted px, bbox 74x9 (want 72x7)
+[PASS] N6 only the bar is painted (no capsule, no shadow)
+[PASS] N7 the bar measures 72x7 dip
+[PASS] N8 the bar sits 5 dip above where the capsule was
+   bar centre alpha 235 (want 235)
+[PASS] N9 bar opacity is 0.92
+   working set 35.3 -> 2.6 MB after folding
+[PASS] N10 TrimWorkingSet reduced the working set
+[PASS] N11 brushing past the bar wakes the island
+[PASS] N12 the capsule is back after waking
+[PASS] N13 the body is hit-testable again
+[PASS] N14 clicking the bar wakes the island
+[PASS] N15 a live activity is accepted
+[PASS] N16 a live activity blocks the fold
+[PASS] N17 handing the slot back works
+[PASS] N18 the island folds by itself after 2.5 quiet seconds
+[PASS] N19 wake hook restores the capsule
+[PASS] N20 geometry is unchanged by the whole rest cycle
+-- O. capture exclusion (screenshots / recordings)
+daoji-probe: sent ctrl+alt+j
+daoji-probe: shot C:\Users\Admin\AppData\Local\Temp\daoji-backdrop.ppm (5x5 at 958,64 blt=true)
+daoji-probe: sent ctrl+alt+j
+[PASS] O1 force-hide hook accepted
+[PASS] O2 island reports exclusion on
+[PASS] O3 Windows holds WDA_EXCLUDEFROMCAPTURE (0x11)
+daoji-probe: shot C:\Users\Admin\AppData\Local\Temp\daoji-capture.ppm (16x16 at 952,58 blt=true)
+   excluded: desktop (Some((255, 255, 255))), backdrop (Some((255, 255, 255)))
+[PASS] O4 the island is absent from a screen grab
+[PASS] O5 the island still paints its own buffer while excluded
+[PASS] O6 exclusion does not hide the window from the user
+[PASS] O7 force-show hook accepted
+[PASS] O8 island reports exclusion off
+[PASS] O9 Windows holds WDA_NONE
+daoji-probe: shot C:\Users\Admin\AppData\Local\Temp\daoji-capture.ppm (16x16 at 952,58 blt=true)
+   captured: desktop (Some((88, 88, 91))), backdrop (Some((255, 255, 255)))
+[PASS] O10 the island is back in the screen grab
+daoji-probe: shotwin "岛记探针" 248x84 ok=true -> C:\Users\Admin\AppData\Local\Temp\daoji-capture-pw.ppm
+[PASS] O11 PrintWindow shows the body while capturable
+daoji-probe: shotwin "岛记探针" 248x84 ok=true -> C:\Users\Admin\AppData\Local\Temp\daoji-capture-pw.ppm
+   PrintWindow body: capturable Some((14, 14, 17)), excluded Some((0, 0, 0))
+[PASS] O12 PrintWindow is blanked while excluded
+[PASS] O13 the menu item is checked while exclusion is on
+[PASS] O14 clicking the menu item turns exclusion off
+[PASS] O15 automatic mode hook accepted
+   automatic: NVIDIA recorder running = false, excluded = true
+[PASS] O16 automatic mode clears the explicit choice
+[PASS] O17 automatic decision = !NvidiaRecorderRunning()
+[PASS] O18 the affinity matches the automatic decision
+[PASS] O19 exclusion survives a DPI change
+[PASS] O20 exclusion survives a resize, new content and a fold
+[PASS] O21 island restored for the remaining sections
+-- J. single instance
+[PASS] J1 second start refuses (same mutex as WPF)
+[PASS] J2 refusing start did not disturb the island
+-- K. resources (leak check)
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+daoji-probe: sent ctrl+alt+j
+   before: 10.2 MB, gdi 21, user 26
+   after 40 toggles: 16.2 MB, gdi 21, user 26
+[PASS] K1 working set growth under 8 MB
+[PASS] K2 GDI handles did not grow
+[PASS] K3 USER handles did not grow
+[PASS] K4 working set stays under 60 MB
+-- L. quit through the menu
+[PASS] L1 退出 destroys the window
+[PASS] L2 退出 removed the tray icon
+[PASS] L3 mutex released on exit
+[PASS] L4 hotkey released on exit
+regression: 125/125 passed, 0 failure(s)

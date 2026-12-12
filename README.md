@@ -73,8 +73,8 @@
 
 | 方式 | 文件 | 适合 |
 |---|---|---|
-| **安装包**（推荐） | [`Daoji-2.0.7-setup.exe`](https://github.com/Qjzn/dynamic-island-windows/releases/latest) | 装进「设置 → 应用」，可卸载；开机自启与桌面图标默认勾选 |
-| **便携版** | [`Verjot-2.0.7-portable.zip`](https://github.com/Qjzn/dynamic-island-windows/releases/latest) | 解压双击 `Verjot.exe`；首启自动创建开始菜单与桌面快捷方式 |
+| **安装包**（推荐） | [`Daoji-2.0.8-setup.exe`](https://github.com/Qjzn/dynamic-island-windows/releases/latest) | 装进「设置 → 应用」，可卸载；开机自启与桌面图标默认勾选 |
+| **便携版** | [`Verjot-2.0.8-portable.zip`](https://github.com/Qjzn/dynamic-island-windows/releases/latest) | 解压双击 `Verjot.exe`；首启自动创建开始菜单与桌面快捷方式 |
 
 两者都**自带 .NET 运行时**，不需要另装任何东西；每用户安装，**不需要管理员权限**。
 系统要求：Windows 10 1809+ / Windows 11（x64）。
@@ -120,7 +120,8 @@
 
 | 版本 | 内容 |
 |---|---|
-| **[2.0.7](https://github.com/Qjzn/dynamic-island-windows/releases/latest)** | 升级后第一句会告诉你「已更新到 v2.0.7」；更新卡片显示上次检查时间；检查失败不再吃掉当天的自动检查机会 |
+| **[2.0.8](https://github.com/Qjzn/dynamic-island-windows/releases/latest)** | **内存与稳定性排查**：剪贴板截图不再拖着一整张原图（一张 480 宽缩略图曾钉住 14 MB 原图 ×50 条）；开始菜单图标读到无权限目录不再整体放弃；更新下载不再被 20 秒全局超时掐断；接口限流时改问 releases.atom |
+| **[2.0.7](https://github.com/Qjzn/dynamic-island-windows/releases/tag/daoji-v2.0.7)** | 升级后第一句会告诉你「已更新到 v2.0.7」；更新卡片显示上次检查时间；检查失败不再吃掉当天的自动检查机会 |
 | **[2.0.6](https://github.com/Qjzn/dynamic-island-windows/releases/tag/daoji-v2.0.6)** | **这一版起可以在岛里更新**：设置 → 行为 → 版本更新，一键下载静默升级，不用再卸载重装；通知计数实时跟着点击变化；通知回显不再挤成一行 |
 | **[2.0.0](https://github.com/Qjzn/Verjot/releases/tag/daoji-v2.0.0)** | 灵动岛：通知中心、剪贴板、下载进度、19 套主题与 38 个角色、快捷键录制器、中文安装向导与便携版 |
 | **[1.0](https://github.com/Qjzn/Verjot/releases)** | 速记 + 会议录制 |

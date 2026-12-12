@@ -41,9 +41,16 @@ public partial class MainWindow
     {
         if (src.PixelWidth <= maxWidth) return src;
         double k = (double)maxWidth / src.PixelWidth;
+        // A TransformedBitmap keeps the picture it was made from alive: a 480-wide thumbnail of a 2560-wide
+        // screenshot held the whole 14 MB original in memory, and the history keeps 50 of them. Bake the
+        // scaled pixels into a bitmap of their own so the original can be collected.
         var scaled = new System.Windows.Media.Imaging.TransformedBitmap(src, new System.Windows.Media.ScaleTransform(k, k));
-        scaled.Freeze();
-        return scaled;
+        int w = Math.Max(1, scaled.PixelWidth), h = Math.Max(1, scaled.PixelHeight), stride = w * 4;
+        var px = new byte[stride * h];
+        scaled.CopyPixels(px, stride, 0);
+        var baked = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, stride);
+        baked.Freeze();
+        return baked;
     }
 
     // what this program itself last put on the clipboard: the update it triggers is not a new copy

@@ -218,9 +218,15 @@ public partial class MainWindow
     private void OnAlertAdded(Notice n)
     {
         Log.Write($"alert: {n.Sender.Name} / {(n.HasBody ? n.Title : V.T("有新消息", "New message"))}");
+#if DEBUG
+        MemProbe("alert in");
+#endif
         _unread = _alerts.Unread;
         if (_resting) ExitRest();   // a notice: the island comes back and stays while it is unread
         RestartRestWait();          // a timed choice counts its minutes from the newest notice
+#if DEBUG
+        MemProbe("after exit/restwait");
+#endif
         if (_mode == Mode.Expanded && TabNotify.IsChecked == true && MatchesFilter(n))
         {
             if (!NotifyList.Shows(n)) NotifyList.Insert(n);   // seen right as it comes: on the page
@@ -235,6 +241,9 @@ public partial class MainWindow
         if (_alertQueue.Count >= 6) _alertQueue.Dequeue();   // the oldest gives way
         _alertQueue.Enqueue(n);
         PumpAlerts();
+#if DEBUG
+        MemProbe("after pump");
+#endif
     }
 
     /// <summary>Every 250 ms: the unread counter, the next notice of the queue, and what has been seen.</summary>
@@ -313,6 +322,9 @@ public partial class MainWindow
         // a click on the preview does what a click on the card does: the program comes up and the notice leaves
         ShowToast(glyph, title, text.Length == 0 ? null : text, () => { BringUp(n); _alerts.Remove(n); }, badge, ms: ms, keep: hold);
         _toastNotice = n;
+#if DEBUG
+        MemProbe("after ShowToast");
+#endif
 
         // who sent it (the tag says which kind, when the name alone doesn't)
         ToastAppRow.Visibility = Visibility.Visible;

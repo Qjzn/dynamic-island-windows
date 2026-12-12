@@ -34,6 +34,26 @@ public partial class MainWindow
             log.Add($"newer than us     : {Updater.IsNewer(release.Version, AppInfo.Version)}");
         }
 
+        // 接口每小时只给 60 次匿名调用，撞上限时必须还能从 releases.atom 拿到版本号。
+        // 线上那条会被网络（或代理）掐掉，所以另有一份真实格式的 feed 做离线断言。
+        foreach (string repo in new[] { "Qjzn/dynamic-island-windows", "Qjzn/Verjot" })
+        {
+            var feed = await Updater.FromAtomAsync(repo, default);
+            log.Add(feed == null
+                ? $"feed {repo,-30}: NULL"
+                : $"feed {repo,-30}: v{feed.Version} · {feed.AssetUrl}");
+        }
+        const string sample = """
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <entry><link rel="alternate" href="https://github.com/Qjzn/dynamic-island-windows/releases/tag/daoji-v2.0.4"/><content>old</content></entry>
+              <entry><link rel="alternate" href="https://github.com/Qjzn/dynamic-island-windows/releases/tag/nightly"/><content>no version</content></entry>
+              <entry><link rel="alternate" type="text/html" href="https://github.com/Qjzn/dynamic-island-windows/releases/tag/daoji-v2.0.10"/><content>newest</content></entry>
+              <entry><link rel="alternate" href="https://github.com/Qjzn/dynamic-island-windows/releases/tag/daoji-v2.0.9"/><content>older</content></entry>
+            </feed>
+            """;
+        var picked = Updater.PickNewestFromFeed(sample, "Qjzn/dynamic-island-windows");
+        log.Add($"feed parse sample : {(picked == null ? "NULL want v2.0.10  FAIL" : $"v{picked.Version} want v2.0.10  {(picked.Version == "2.0.10" ? "PASS" : "FAIL")}  · {picked.AssetUrl}")}");
+
         // 版本比较：一行一个预期值，对不上就是解析出了问题
         (string A, string B, bool Want)[] cases =
         [
